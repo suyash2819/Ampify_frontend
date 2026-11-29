@@ -2,6 +2,10 @@
 
 Spotify Like App.
 
+services used:
+Upstash Redis
+Groq Cloud - https://console.groq.com/home
+Cockroach DB
 
 <h2> functional requirements - Features </h2>
 
