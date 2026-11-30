@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Search,
   Plus,
@@ -72,6 +72,7 @@ const PlaylistsPage: React.FC = () => {
   // Loading & Error states
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const initialLoadStarted = useRef(false);
 
   // Responsive mobile states
   const [isMobile, setIsMobile] = useState(window.innerWidth < 992);
@@ -138,6 +139,8 @@ const PlaylistsPage: React.FC = () => {
 
   // Fetch initial data
   useEffect(() => {
+    if (initialLoadStarted.current) return;
+    initialLoadStarted.current = true;
     loadData();
   }, []);
 
