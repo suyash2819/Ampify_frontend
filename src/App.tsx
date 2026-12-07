@@ -12,6 +12,7 @@ import Hero from "./components/Hero";
 import PopularSingers from "./components/PopularSingers";
 import SongDetailsModal from "./components/SongDetailsModal";
 import BottomPlayerBar from "./components/BottomPlayerBar";
+import MusicChatWidget from "./components/MusicChatWidget";
 import Signup from "./pages/singup";
 import Signin from "./pages/signin";
 import Preferences from "./pages/preferences";
@@ -290,6 +291,7 @@ function App() {
         />
       </Routes>
       <BottomPlayerBar />
+      <MusicChatWidget />
     </Router>
   );
 }
