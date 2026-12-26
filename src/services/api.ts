@@ -75,6 +75,26 @@ export interface Song {
   song_url: string;
 }
 
+export interface ChatRequestMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ChatSong {
+  id: string;
+  title: string;
+  artist: string;
+  mood?: string | null;
+  image_url?: string | null;
+  song_url?: string | null;
+  file_type?: string | null;
+}
+
+export interface ChatResult {
+  answer: string;
+  songs: ChatSong[];
+}
+
 export interface Playlist {
   id: string;
   name: string;
@@ -484,6 +504,70 @@ export const fetchSongRange = async (
       throw error;
     }
     console.error("Error fetching song range:", error);
+    throw error instanceof Error ? error : new Error("An error occurred");
+  }
+};
+
+// ─── Chat ─────────────────────────────────────────────────────────────────────
+
+export const sendChatMessage = async (
+  messages: ChatRequestMessage[],
+): Promise<ChatResult> => {
+  if (messages.length < 1 || messages.length > 30) {
+    throw new Error("Chat messages must contain between 1 and 30 items.");
+  }
+  if (
+    messages.some(
+      (message) =>
+        !message.content.trim() ||
+        message.content.length > 2000 ||
+        (message.role !== "user" && message.role !== "assistant"),
+    )
+  ) {
+    throw new Error(
+      "Chat messages must be 1–2000 characters with a valid role.",
+    );
+  }
+
+  const authToken = localStorage.getItem("authToken");
+  if (!authToken) throw new Error("No authentication token found");
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/chat/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`,
+      },
+      body: JSON.stringify({ messages }),
+    });
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      localStorage.removeItem("authToken");
+      localStorage.removeItem("user");
+      window.location.href = "/signin";
+      throw new Error("Session expired. Please sign in again.");
+    }
+
+    if (!response.ok) {
+      const errorMessage =
+        typeof data.message === "string"
+          ? data.message
+          : typeof data.detail === "string"
+            ? data.detail
+            : "Failed to send chat message";
+      throw new Error(errorMessage);
+    }
+
+    if (typeof data.answer !== "string" || !Array.isArray(data.songs)) {
+      throw new Error("Chat API returned an invalid response.");
+    }
+
+    return data as ChatResult;
+  } catch (error) {
+    console.error("Error sending chat message:", error);
     throw error instanceof Error ? error : new Error("An error occurred");
   }
 };
